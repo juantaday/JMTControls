@@ -929,7 +929,10 @@ namespace JMControls.Controls
             }
         }
 
-
+        public void Clear()
+        {
+            this.textBox.Clear();
+        }
     }
 
 }
