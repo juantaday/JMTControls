@@ -344,7 +344,7 @@
             set => textBox.Name = value;
         }
 
-        public new object Tag
+        public new object? Tag
         {
             get => textBox.Tag;
             set => textBox.Tag = value;

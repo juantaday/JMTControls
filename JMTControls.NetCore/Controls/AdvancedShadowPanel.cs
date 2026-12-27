@@ -1,4 +1,5 @@
-﻿using System.ComponentModel;
+﻿using Microsoft.DotNet.DesignTools.Designers;
+using System.ComponentModel;
 using System.ComponentModel.Design;
 using System.Drawing;
 using System.Windows.Forms;

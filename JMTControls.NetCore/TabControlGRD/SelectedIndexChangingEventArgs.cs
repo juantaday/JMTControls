@@ -16,13 +16,13 @@ namespace JMTControls.NetCore.TabControlGRD
 
             private bool cancel = false;
             private int tabPageIndex = -1;
-            private TabPageEx tabPage = null;
+            private JMTabPage? tabPage = null;
 
             #endregion
 
             #region Constructor
 
-            public SelectedIndexChangingEventArgs(TabPageEx tabPage, int tabPageIndex)
+            public SelectedIndexChangingEventArgs(JMTabPage tabPage, int tabPageIndex)
             {
                 this.tabPage = tabPage;
                 this.tabPageIndex = tabPageIndex;
@@ -58,7 +58,7 @@ namespace JMTControls.NetCore.TabControlGRD
             /// <summary>
             /// Gets the TabPageEx the event is occurring for.
             /// </summary>
-            public TabPageEx TabPage
+            public JMTabPage TabPage
             {
                 get { return tabPage; }
             }

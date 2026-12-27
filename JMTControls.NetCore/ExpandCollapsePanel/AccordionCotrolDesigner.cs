@@ -1,15 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.ComponentModel.Design;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Microsoft.DotNet.DesignTools.Designers;
+using Microsoft.DotNet.DesignTools.Designers.Actions;
 
 namespace JMTControls.NetCore.ExpandCollapsePanel
 {
     [System.Security.Permissions.PermissionSet(System.Security.Permissions.SecurityAction.Demand, Name = "FullTrust")]
-    internal class AccordionCotrolDesigner : System.Windows.Forms.Design.ScrollableControlDesigner
+    internal class AccordionCotrolDesigner : ScrollableControlDesigner
     {
         private DesignerActionListCollection actionLists;
 

@@ -1,16 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using Microsoft.DotNet.DesignTools.Designers.Actions;
+using System;
 using System.ComponentModel;
-using System.ComponentModel.Design;
 using System.Drawing;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace JMTControls.NetCore.ExpandCollapsePanel
 {
-    internal class AccordionCotrolActionList :    System.ComponentModel.Design.DesignerActionList
+    internal class AccordionCotrolActionList : DesignerActionList
     {
         private AccordionCotrol accordionCtrol;
         private bool colorLuked;
@@ -50,7 +47,7 @@ namespace JMTControls.NetCore.ExpandCollapsePanel
             set
             {
                 // GetPropertyByName("ColorLocked").SetValue(colLabel, value);
-                colorLuked= value;  
+                colorLuked = value;
                 // Refresh the list. 
                 this.designerActionUISvc.Refresh(this.Component);
             }
@@ -96,8 +93,9 @@ namespace JMTControls.NetCore.ExpandCollapsePanel
             }
         }
 
-        public Color ButtonBackColor { 
-            get=>this.accordionCtrol.ButtonBackColor;
+        public Color ButtonBackColor
+        {
+            get => this.accordionCtrol.ButtonBackColor;
             set
             {
                 GetPropertyByName("ButtonBackColor").SetValue(accordionCtrol, value);
@@ -128,7 +126,7 @@ namespace JMTControls.NetCore.ExpandCollapsePanel
             }
         }
 
-       
+
         // Implementation of this abstract method creates smart tag   
         // items, associates their targets, and collects into list. 
         public override DesignerActionItemCollection GetSortedActionItems()
@@ -149,7 +147,7 @@ namespace JMTControls.NetCore.ExpandCollapsePanel
                            "Lock Colors", "Appearance",
                            "Locks the color properties."));
 
-         
+
 
             if (LockColors)
             {

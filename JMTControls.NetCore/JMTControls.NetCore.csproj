@@ -4,8 +4,16 @@
 		<OutputType>Library</OutputType>
 		<TargetFramework>net8.0-windows</TargetFramework>
 		<UseWindowsForms>true</UseWindowsForms>
+		<Nullable>enable</Nullable>
 		<Version>1.0.2.1</Version>
+		<SupportedOSPlatformVersion>7.0</SupportedOSPlatformVersion>
+		<!--<DefineConstants>$(DefineConstants);DESIGNER_SDK;ACCORDION_DEBUG;ACCORDION_SHOW_TRAY;DESIGNER_SDK_DEFAULTACTION</DefineConstants>-->
+		<DefineConstants>$(DefineConstants);DESIGNER_SDK</DefineConstants>
 	</PropertyGroup>
+
+	<ItemGroup>
+	  <PackageReference Include="Microsoft.WinForms.Designer.SDK" Version="1.6.0" PrivateAssets="all" />
+	</ItemGroup>
 
 	<ItemGroup>
 	  <Compile Update="Componets\ElipseComponent.cs">
@@ -112,18 +120,10 @@
 	    <AutoGen>True</AutoGen>
 	    <DependentUpon>Settings.settings</DependentUpon>
 	  </Compile>
-	  <Compile Update="TabControlGRD\CaptionColorChooser.cs">
-	    <SubType>Component</SubType>
-	  </Compile>
-	  <Compile Update="TabControlGRD\CaptionColorChooserEditor.cs">
-	    <SubType>Component</SubType>
-	  </Compile>
-	  <Compile Update="TabControlGRD\JMTabControl.cs">
-	    <SubType>Component</SubType>
-	  </Compile>
-	  <Compile Update="TabControlGRD\SelectedIndexChangingEventArgs.cs">
-	    <SubType>Component</SubType>
-	  </Compile>
+	  <Compile Update="TabControlGRD\CaptionColorChooser.cs" />
+	  <Compile Update="TabControlGRD\CaptionColorChooserEditor.cs" />
+	  <Compile Update="TabControlGRD\JMTabControl.cs" />
+	  <Compile Update="TabControlGRD\SelectedIndexChangingEventArgs.cs" />
 	  <Compile Update="Tools\GenerateDataTable.cs">
 	    <SubType>Component</SubType>
 	  </Compile>

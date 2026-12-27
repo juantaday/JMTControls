@@ -1,6 +1,7 @@
 ﻿using System;
 using System.ComponentModel;
 using System.Drawing;
+using System.Drawing.Design;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
@@ -87,6 +88,33 @@ namespace JMTControls.NetCore.Controls
             get { return base.Margin; }
             set { base.Margin = value; base.Invalidate(); }
         }
+
+        [Category("ToolTip")]
+        [Description("Gets or sets a regular tooltip’s text content.")]
+        [DefaultValue("")]
+        [Localizable(true)]
+        [Editor("System.ComponentModel.Design.MultilineStringEditor, System.Design, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a", typeof(UITypeEditor))]
+        public virtual string ToolTip
+        {
+            get
+            {
+                return _toolTip;
+            }
+            set
+            {
+                if (value == null)
+                {
+                    value = string.Empty;
+                }
+
+                if (!(ToolTip == value))
+                {
+                    _toolTip = value;
+                }
+            }
+        }
+
+        private string _toolTip = string.Empty; 
 
         public RJButton()
         {

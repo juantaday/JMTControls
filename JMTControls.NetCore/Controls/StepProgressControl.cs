@@ -10,6 +10,7 @@ using static JMTControls.NetCore.Controls.StepProgressControl;
 using System.Drawing.Drawing2D;
 using System.Drawing.Design;
 using System.Linq;
+using Microsoft.DotNet.DesignTools.Designers;
 
 namespace JMTControls.NetCore.Controls
 {
@@ -814,14 +815,7 @@ namespace JMTControls.NetCore.Controls
             EnableDesignMode((Control)component, "StepPage");
         }
 
-        protected override void OnMouseDragBegin(int x, int y)
-        {
-            // Evitar que se mueva el StepPage independientemente
-            // (debe moverse solo a través del StepProgressControl)
-            return;
-        }
-
-        private void StepPage_MouseDown(object sender, MouseEventArgs e)
+             private void StepPage_MouseDown(object sender, MouseEventArgs e)
         {
             // Seleccionar tanto el StepProgressControl como el StepPage
             if (_selectionService != null)

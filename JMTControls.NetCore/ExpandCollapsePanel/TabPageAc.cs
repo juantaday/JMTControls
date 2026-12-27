@@ -1,16 +1,11 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace JMTControls.NetCore.ExpandCollapsePanel
 {
 
-    [Designer(typeof(System.Windows.Forms.Design.ScrollableControlDesigner))]
     public class TabPageAc : System.Windows.Forms.TabPage
     {
         #region Instance Members

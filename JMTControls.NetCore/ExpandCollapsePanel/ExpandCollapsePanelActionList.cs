@@ -1,17 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using Microsoft.DotNet.DesignTools.Designers.Actions;
+using System;
 using System.ComponentModel;
-using System.ComponentModel.Design;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace JMTControls.NetCore.ExpandCollapsePanel
 {/// <summary>
  /// DesignerActionList-derived class defines smart tag entries and resultant actions. 
  /// <remarks>http://msdn.microsoft.com/en-us/library/ms171829.aspx</remarks>
  /// </summary>
-    public class ExpandCollapsePanelActionList : System.ComponentModel.Design.DesignerActionList
+    public class ExpandCollapsePanelActionList : DesignerActionList
     {
         private ExpandCollapsePanel panel;
 

@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.Design;
+﻿using Microsoft.DotNet.DesignTools.Designers;
+using Microsoft.DotNet.DesignTools.Designers.Actions;
 
 namespace JMTControls.NetCore.ExpandCollapsePanel
 {/// <summary>
@@ -6,7 +7,7 @@ namespace JMTControls.NetCore.ExpandCollapsePanel
  /// <remarks>http://msdn.microsoft.com/en-us/library/ms171829.aspx</remarks>
  /// </summary>
     [System.Security.Permissions.PermissionSet(System.Security.Permissions.SecurityAction.Demand, Name = "FullTrust")]
-    public class ExpandCollapsePanelDesigner : System.Windows.Forms.Design.ScrollableControlDesigner
+    public class ExpandCollapsePanelDesigner : ScrollableControlDesigner
     {
         private DesignerActionListCollection actionLists;
 

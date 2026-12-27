@@ -1,13 +1,13 @@
 ﻿using JMTControls.NetCore.Controls;
+using Microsoft.DotNet.DesignTools.Designers;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.ComponentModel.Design;
 using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
-using System.Collections.Generic;
 using System.Windows.Forms;
-using System.Windows.Forms.Design;
 
 namespace JMTControls.NetCore.Designers
 {

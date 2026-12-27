@@ -1,4 +1,7 @@
-﻿using JMTControls.NetCore.Win32;
+using JMTControls.NetCore.Win32;
+using Microsoft.DotNet.DesignTools.Designers;
+using Microsoft.DotNet.DesignTools.Designers.Actions;
+using Microsoft.DotNet.DesignTools.Editors;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -160,10 +163,10 @@ namespace JMTControls.NetCore.TabControlGRD
         private RandomizerCaption _captionRandomizer;
         private TabPageExPool _tabPageExPool;
         private TabStyle _tabStyles = TabStyle.KRBStyle;                    //Initializer
-        private Scroller _myScroller = null;                                //Initializer
-        private UpDown32 _upDown32 = null;                                  //Initializer
+        private Scroller? _myScroller = null;                                //Initializer
+        private UpDown32? _upDown32 = null;                                  //Initializer
         private int _tabHOffset = 0;                                        //Initializer
-        private Image _backgroundImage = null;                              //Initializer
+        private Image? _backgroundImage = null;                              //Initializer
         private TabAlignments _alignments = TabAlignments.Top;              //Initializer
         private TabHeaderStyle _headerStyle = TabHeaderStyle.Solid;         //Initializer
         private UpDown32Style _upDownStyle = UpDown32Style.Default;         //Initializer
@@ -190,6 +193,10 @@ namespace JMTControls.NetCore.TabControlGRD
                 Width = 32,
                 Height = 26
             };
+
+            // Windows suma Padding.X a cada lado del texto: hueco para el botón de cerrar
+            using (var closeImage = Properties.Resources.TabClose)
+                this.Padding = new Point(closeImage.Width / 2 + 12, 3);
 
             _tabGradient = new GradientTab(Color.White, Color.Gainsboro, LinearGradientMode.Horizontal, Color.Black, Color.Black, FontStyle.Regular);    //Instantiate
             _tabGradient.GradientChanged += new EventHandler(CONTROL_INVALIDATE_UPDATE);
@@ -801,8 +808,12 @@ namespace JMTControls.NetCore.TabControlGRD
             }
         }
 
-        [Editor(typeof(TabpageExCollectionEditor), typeof(UITypeEditor))]
         [Browsable(true)]
+        // Hidden: el diseñador ya guarda las páginas con Controls.Add (como el TabControl base)
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        [Editor("System.ComponentModel.Design.CollectionEditor, System.Design",
+        "System.Drawing.Design.UITypeEditor, System.Drawing")]
+        [MergableProperty(false)]
         public new TabPageCollection TabPages
         {
             get
@@ -1040,12 +1051,12 @@ namespace JMTControls.NetCore.TabControlGRD
         {
             if (!DesignMode)
             {
-                if (drgevent.KeyState == 1 && drgevent.Data.GetDataPresent(typeof(TabPageEx)))
+                if (drgevent.KeyState == 1 && drgevent.Data.GetDataPresent(typeof(JMTabPage)))
                 {
-                    TabPageEx over = OverTab();
+                    JMTabPage over = OverTab();
                     if (over != null)
                     {
-                        TabPageEx draggingTab = drgevent.Data.GetData(typeof(TabPageEx)) as TabPageEx;
+                        JMTabPage draggingTab = drgevent.Data.GetData(typeof(JMTabPage)) as JMTabPage;
 
                         int draggingTabIndex = ((JMTabControl)draggingTab.Parent).TabPages.IndexOf(draggingTab);
                         int overringTabIndex = this.TabPages.IndexOf(over);
@@ -1135,12 +1146,12 @@ namespace JMTControls.NetCore.TabControlGRD
         {
             if (!DesignMode)
             {
-                if (drgevent.Data.GetDataPresent(typeof(TabPageEx)))
+                if (drgevent.Data.GetDataPresent(typeof(JMTabPage)))
                 {
-                    TabPageEx over = OverTab();
+                    JMTabPage over = OverTab();
                     if (over != null)
                     {
-                        TabPageEx draggingTab = drgevent.Data.GetData(typeof(TabPageEx)) as TabPageEx;
+                        JMTabPage draggingTab = drgevent.Data.GetData(typeof(JMTabPage)) as JMTabPage;
 
                         if (draggingTab != over)
                         {
@@ -1386,7 +1397,7 @@ Enough:;
                         if (_myCursor == null)
                             _myCursor = GetCustomCursor(filePath);
 
-                        this.DoDragDrop((TabPageEx)this.SelectedTab, DragDropEffects.Move);
+                        this.DoDragDrop((JMTabPage)this.SelectedTab, DragDropEffects.Move);
                     }
                 }
             }
@@ -1456,7 +1467,7 @@ Finalize:;
 
         protected override void OnMouseClick(MouseEventArgs e)
         {
-            if (!conditionBooleanArray[6])
+            if (!DesignMode && !conditionBooleanArray[6])
             {
                 if (e.Button == MouseButtons.Left)
                 {
@@ -1478,7 +1489,7 @@ Finalize:;
                         }
                         else if (this.TabCount > 0 && conditionRectangleArray[2].Contains(e.Location))
                         {
-                            TabPageEx closingTabPage = (TabPageEx)this.SelectedTab;
+                            JMTabPage closingTabPage = (JMTabPage)this.SelectedTab;
                             bool flag = closingTabPage.IsClosable ? closingTabPage.Enabled : false;
 
                             if (flag)
@@ -1507,7 +1518,7 @@ Finalize:;
                     // IsDocumentTabStyle?
                     if (!conditionBooleanArray[4] ? this.TabCount > 1 : this.TabCount >= 1)
                     {
-                        TabPageEx closingTabPage = (TabPageEx)this.SelectedTab;
+                        JMTabPage closingTabPage = (JMTabPage)this.SelectedTab;
                         if (conditionRectangleArray[0].Contains(e.Location))
                         {
                             bool flag = closingTabPage.IsClosable ? !closingTabPage.Enabled || closingTabPage.preventClosing : true;
@@ -1548,13 +1559,13 @@ Finalize:;
 
         protected override void OnMouseDoubleClick(MouseEventArgs e)
         {
-            if (!conditionBooleanArray[6])
+            if (!DesignMode && !conditionBooleanArray[6])
             {
                 if (e.Button == MouseButtons.Left)
                 {
                     if (!conditionBooleanArray[4] ? this.TabCount > 1 : this.TabCount >= 1)
                     {
-                        TabPageEx closingTabPage = (TabPageEx)this.SelectedTab;
+                        JMTabPage closingTabPage = (JMTabPage)this.SelectedTab;
                         if (conditionRectangleArray[0].Contains(e.Location))
                         {
                             bool flag = closingTabPage.IsClosable ? !closingTabPage.Enabled || closingTabPage.preventClosing : true;
@@ -1611,7 +1622,9 @@ Finalize:;
                 }
             }
 
-            this.ItemSize = new Size(300, 35);
+            int fontHeight = this.TabPages.Cast<TabPage>().Select(p => p.Font.Height)
+                .DefaultIfEmpty(this.Font.Height).Max();
+            this.ItemSize = new Size(300, Math.Max(35, fontHeight + 12));
             base.OnSelectedIndexChanged(e);
             this.Invalidate();
         }
@@ -1633,16 +1646,71 @@ Finalize:;
 
             //// Ajustar el tamaño de las pestañas
             //this.ItemSize = new Size(maxWidth, this.ItemSize.Height);
+            ApplyTabMetrics();
+
             this.Invalidate(); // Forzar redibujado
 
         }
+        #region Ancho de las pestañas
+
+        private const int WM_SETFONT = 0x0030;
+        private const int TCM_SETITEMSIZE = 0x1329;
+
+        [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessage")]
+        private static extern IntPtr SendMessageNative(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        [System.Runtime.InteropServices.DllImport("gdi32.dll", EntryPoint = "DeleteObject")]
+        private static extern bool DeleteFontHandle(IntPtr hObject);
+
+        private IntPtr _tabFont;
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            ApplyTabMetrics();
+        }
+
+        /// <summary>
+        /// Con UserPaint, .NET no envía la fuente al control nativo al crear el handle y
+        /// Windows mide las pestañas con otra. Se le envía la fuente con la que se dibujan.
+        /// </summary>
+        internal void ApplyTabMetrics()
+        {
+            if (!IsHandleCreated)
+                return;
+
+            // Windows admite una sola fuente para todas las pestañas: la mayor de las páginas
+            Font pageFont = this.TabPages.Cast<TabPage>().Select(p => p.Font)
+                .OrderByDescending(f => f.SizeInPoints).FirstOrDefault() ?? this.Font;
+
+            Size itemSize = base.ItemSize;
+            IntPtr previous = _tabFont;
+
+            using (var measureFont = new Font(pageFont, pageFont.Style | _tabGradient.SelectedTabFontStyle))
+                _tabFont = measureFont.ToHfont();
+
+            SendMessageNative(Handle, WM_SETFONT, _tabFont, (IntPtr)1);
+
+            // Cambiar la fuente puede alterar el alto de las pestañas: se restablece
+            SendMessageNative(Handle, TCM_SETITEMSIZE, IntPtr.Zero,
+                (IntPtr)((itemSize.Height << 16) | (itemSize.Width & 0xFFFF)));
+
+            if (previous != IntPtr.Zero)
+                DeleteFontHandle(previous);
+
+            Invalidate();
+        }
+
+        #endregion
+
         protected override void OnControlAdded(ControlEventArgs e)
         {
             base.OnControlAdded(e);
+            ApplyTabMetrics();
      
-            if (e.Control is TabPageEx && e.Control.Text == String.Empty)
+            if (e.Control is JMTabPage && e.Control.Text == String.Empty)
             {
-                TabPageEx adding = e.Control as TabPageEx;
+                JMTabPage adding = e.Control as JMTabPage;
 
                 int value = 0;
 
@@ -1715,7 +1783,7 @@ Finalize:;
                     case Keys.Insert:
                         if (conditionBooleanArray[3] && MessageBox.Show("Do you want to insert a new tab page here?", Application.ProductName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                         {
-                            TabPageEx tabPage = new TabPageEx();
+                            JMTabPage tabPage = new JMTabPage();
                             this.Controls.Add(tabPage);
                         }
                         break;
@@ -1724,7 +1792,7 @@ Finalize:;
                         {
                             if (MessageBox.Show("Do you want to remove the selected tab page?", Application.ProductName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                             {
-                                TabPageEx removingTabPage = this.SelectedTab as TabPageEx;
+                                JMTabPage removingTabPage = this.SelectedTab as JMTabPage;
                                 if (removingTabPage != null && removingTabPage.IsClosable && removingTabPage.Enabled)
                                 {
                                     using (SelectedIndexChangingEventArgs e = new SelectedIndexChangingEventArgs(removingTabPage, this.SelectedIndex))
@@ -1761,7 +1829,7 @@ Finalize:;
 
         protected override bool ProcessMnemonic(char charCode)
         {
-            foreach (TabPageEx tabPage in this.TabPages)
+            foreach (JMTabPage tabPage in this.TabPages)
             {
                 if (IsMnemonic(charCode, tabPage.Text))
                 {
@@ -1851,9 +1919,18 @@ Finalize:;
             }
             else if (m.Msg == (int)User32.Msgs.WM_LBUTTONDOWN)
             {
-                if (this.TabCount > 1)
+                if (DesignMode)
                 {
-                    TabPageEx selectingTabPage = OverTab();
+                    // Coordenadas tomadas del mensaje, no de Cursor.Position
+                    long lp = m.LParam.ToInt64();
+                    int index = GetTabIndexAt(new Point(unchecked((short)lp), unchecked((short)(lp >> 16))));
+
+                    if (index >= 0)
+                        this.SelectedIndex = index;
+                }
+                else if (this.TabCount > 1)
+                {
+                    JMTabPage selectingTabPage = OverTab();
                     if (selectingTabPage != null)
                     {
                         int index = TabPages.IndexOf(selectingTabPage);
@@ -1914,6 +1991,12 @@ Finalize:;
         /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
+            if (_tabFont != IntPtr.Zero)
+            {
+                DeleteFontHandle(_tabFont);
+                _tabFont = IntPtr.Zero;
+            }
+
             if (disposing)
             {
                 _tabGradient.GradientChanged -= CONTROL_INVALIDATE_UPDATE;
@@ -1965,9 +2048,55 @@ Finalize:;
 
         #region Virtual Methods
 
-        protected virtual TabPageEx OverTab()
+        /// <summary>
+        /// Indice de la pestaña bajo el punto (coordenadas cliente), o -1.
+        /// </summary>
+        internal int GetTabIndexAt(Point pt)
         {
-            TabPageEx over = null;
+            if (conditionBooleanArray[6]) // StretchToParent: no hay cabeceras
+                return -1;
+
+            for (int i = 0; i < this.TabCount; i++)
+            {
+                Rectangle rct = this.GetTabRect(i);
+
+                if (i == 0)
+                    rct.X += _tabHOffset;
+
+                rct.Y += _alignments == TabAlignments.Top ? 3 : -3;
+
+                if (rct.Contains(pt))
+                    return i;
+            }
+
+            return -1;
+        }
+
+        /// <summary>
+        /// Botón de desplazamiento bajo el punto: -1 izquierdo, 1 derecho, 0 ninguno.
+        /// </summary>
+        internal int GetScrollButtonAt(Point pt)
+        {
+            if (_myScroller == null || !_myScroller.Visible || !_myScroller.Bounds.Contains(pt))
+                return 0;
+
+            return pt.X - _myScroller.Left < _myScroller._rightScroller.Left ? -1 : 1;
+        }
+
+        internal void PerformScroll(int direction)
+        {
+            if (_myScroller == null)
+                return;
+
+            if (direction < 0 && _myScroller._leftScroller.Enabled)
+                ScrollLeft(this, EventArgs.Empty);
+            else if (direction > 0 && _myScroller._rightScroller.Enabled)
+                ScrollRight(this, EventArgs.Empty);
+        }
+
+        protected virtual JMTabPage OverTab()
+        {
+            JMTabPage over = null;
 
             Point pt = this.PointToClient(Cursor.Position);
             User32.TCHITTESTINFO mouseInfo = new User32.TCHITTESTINFO(pt, User32.TabControlHitTest.TCHT_ONITEM);
@@ -1986,7 +2115,7 @@ Finalize:;
                     currentTabRct.Y -= 3;
 
                 if (currentTabRct.Contains(pt))
-                    over = this.TabPages[currentTabIndex] as TabPageEx;
+                    over = this.TabPages[currentTabIndex] as JMTabPage;
             }
 
             return over;
@@ -2014,7 +2143,7 @@ Finalize:;
                         tabPageIndex = this.TabCount - 1;
                 }
 
-                TabPageEx selectingTabPage = this.TabPages[tabPageIndex] as TabPageEx;
+                JMTabPage selectingTabPage = this.TabPages[tabPageIndex] as JMTabPage;
                 if (selectingTabPage == null)
                     return true;
                 else
@@ -2522,7 +2651,7 @@ Finalize:;
             //Draw Text on the Tabs
             using (SolidBrush brush = new SolidBrush(this.TabPages[nIndex].Enabled ? (nIndex == this.SelectedIndex ? _tabGradient.TabPageSelectedTextColor : _tabGradient.TabPageTextColor) : Color.Gray))
             {
-                using (StringFormat format = new StringFormat(StringFormatFlags.LineLimit))
+                using (StringFormat format = new StringFormat(StringFormatFlags.LineLimit | StringFormatFlags.NoWrap))
                 {
                     format.Trimming = StringTrimming.EllipsisCharacter;
                     format.HotkeyPrefix = System.Drawing.Text.HotkeyPrefix.Show;
@@ -2549,11 +2678,12 @@ Finalize:;
 
                     format.LineAlignment = StringAlignment.Center;
 
-                    Font currentFont = this.TabPages[nIndex].Font;
-                    if (nIndex == this.SelectedIndex)
-                        currentFont = new Font(currentFont, _tabGradient.SelectedTabFontStyle);
-
-                    gfx.DrawString(this.TabPages[nIndex].Text, currentFont, brush, currentTab, format);
+                    Font pageFont = this.TabPages[nIndex].Font;
+                    using (Font? selectedFont = nIndex == this.SelectedIndex
+                               ? new Font(pageFont, _tabGradient.SelectedTabFontStyle) : null)
+                    {
+                        gfx.DrawString(this.TabPages[nIndex].Text, selectedFont ?? pageFont, brush, currentTab, format);
+                    }
                 }
             }
 
@@ -2745,7 +2875,7 @@ Finalize:;
                     attributes.SetRemapTable(map);
 
                     int iconPos = rct.Y + rct.Height / 2 - 1;
-                    if ((this.SelectedTab != null && !((TabPageEx)this.SelectedTab).IsClosable) || this.TabCount <= 0)
+                    if ((this.SelectedTab != null && !((JMTabPage)this.SelectedTab).IsClosable) || this.TabCount <= 0)
                     {
                         conditionRectangleArray[1] = new Rectangle(rct.Right - (3 + captionDropDownImg.Width), iconPos - captionDropDownImg.Height / 2, captionDropDownImg.Width, captionDropDownImg.Height);
                         if (conditionButtonStateArray[1] == ButtonState.Hover)
@@ -2859,7 +2989,7 @@ Finalize:;
             {
                 menuItem = new ToolStripMenuItem("Close", Properties.Resources.delete_12x12, null, Keys.Control | Keys.C);
                 menuItem.ImageScaling = ToolStripItemImageScaling.None;
-                TabPageEx closingTabPage = (TabPageEx)this.SelectedTab;
+                JMTabPage closingTabPage = (JMTabPage)this.SelectedTab;
                 menuItem.Enabled = closingTabPage.IsClosable ? closingTabPage.Enabled : false;
                 if (menuItem.Enabled)
                 {
@@ -2891,7 +3021,7 @@ Finalize:;
                         // Iterate All TabPages in the collection.
                         for (int i = this.TabCount - 1; i >= 0; i--)
                         {
-                            TabPageEx currentTabPage = this.TabPages[i] as TabPageEx;
+                            JMTabPage currentTabPage = this.TabPages[i] as JMTabPage;
                             if (currentTabPage == null || !currentTabPage.IsClosable || i == this.SelectedIndex)
                                 continue;
 
@@ -2912,13 +3042,13 @@ Finalize:;
             }
 
             List<ToolStripMenuItem> availableMenuItems = new List<ToolStripMenuItem>();
-            foreach (TabPageEx tab in this.TabPages)
+            foreach (JMTabPage tab in this.TabPages)
             {
                 menuItem = new ToolStripMenuItem(tab.ToString(), this.ImageList != null ? (tab.ImageIndex != -1 ? this.ImageList.Images[tab.ImageIndex] : null) : null, null, tab.Name);
                 menuItem.Checked = true;
                 menuItem.Click += (sender, ea) =>
                 {
-                    this.HideTab((TabPageEx)this.TabPages[((ToolStripItem)sender).Name]);
+                    this.HideTab((JMTabPage)this.TabPages[((ToolStripItem)sender).Name]);
                 };
 
                 availableMenuItems.Add(menuItem);
@@ -2926,7 +3056,7 @@ Finalize:;
 
             if (this._tabPageExPool != null)
             {
-                foreach (TabPageEx tab in this._tabPageExPool)
+                foreach (JMTabPage tab in this._tabPageExPool)
                 {
                     menuItem = new ToolStripMenuItem(tab.ToString(), this.ImageList != null ? (tab.ImageIndex != -1 ? this.ImageList.Images[tab.ImageIndex] : null) : null, null, tab.Name);
                     menuItem.Click += (sender, ea) =>
@@ -2961,7 +3091,7 @@ Finalize:;
             if (this.TabCount <= 1)
                 return;
 
-            using (SelectedIndexChangingEventArgs e = new SelectedIndexChangingEventArgs((TabPageEx)SelectedTab, 0))
+            using (SelectedIndexChangingEventArgs e = new SelectedIndexChangingEventArgs((JMTabPage)SelectedTab, 0))
             {
                 // Fire a Notification Event.
                 OnSelectedIndexChanging(e);
@@ -2973,7 +3103,7 @@ Finalize:;
             }
         }
 
-        private void CONTROL_INVALIDATE_UPDATE(object sender, EventArgs e)
+        private void CONTROL_INVALIDATE_UPDATE(object? sender, EventArgs e)
         {
             Invalidate();
             Update();
@@ -2993,7 +3123,7 @@ Finalize:;
             return value;
         }
 
-        private void ScrollRight(object sender, EventArgs e)
+        private void ScrollRight(object? sender, EventArgs e)
         {
             if (this.TabCount <= 1)
                 return;
@@ -3017,7 +3147,7 @@ Finalize:;
             CONTROL_INVALIDATE_UPDATE(sender, e);
         }
 
-        private void ScrollLeft(object sender, EventArgs e)
+        private void ScrollLeft(object? sender, EventArgs e)
         {
             if (this.TabCount <= 1)
                 return;
@@ -3080,7 +3210,7 @@ Finalize:;
 
         #region General Methods
 
-        public void HideTab(TabPageEx TabPage)
+        public void HideTab(JMTabPage TabPage)
         {
             if (_tabPageExPool == null)
                 _tabPageExPool = new TabPageExPool();
@@ -3093,7 +3223,7 @@ Finalize:;
             }
         }
 
-        public void ShowTab(TabPageEx TabPage)
+        public void ShowTab(JMTabPage TabPage)
         {
             if (_tabPageExPool != null)
             {
@@ -3118,7 +3248,7 @@ Finalize:;
             /// Occurs when the sub properties changed of the TabGradient property.
             /// </summary>
             [Description("Occurs when the sub properties changed of the TabGradient property")]
-            public event EventHandler GradientChanged;
+            public event EventHandler? GradientChanged;
 
             #endregion
 
@@ -4648,51 +4778,15 @@ Finalize:;
             #endregion
         }
 
-        class TabpageExCollectionEditor : CollectionEditor
-        {
-            #region Constructor
-
-            public TabpageExCollectionEditor(Type type)
-                : base(type) { }
-
-            #endregion
-
-            #region Destructor
-
-            ~TabpageExCollectionEditor()
-            {
-                GC.SuppressFinalize(this);
-            }
-
-            #endregion
-
-            #region Override Methods
-
-            protected override Type CreateCollectionItemType()
-            {
-                return typeof(TabPageEx);
-            }
-
-            protected override void DestroyInstance(object instance)
-            {
-                base.DestroyInstance(instance);
-
-                ISelectionService selectionService = (ISelectionService)GetService(typeof(ISelectionService));
-                selectionService.SetSelectedComponents(new IComponent[] { (JMTabControl)Context.Instance }, SelectionTypes.Auto);
-            }
-
-            #endregion
-        }
-
         class TabPageExPool : System.Collections.CollectionBase, IDisposable
         {
             #region Indexer
 
-            public TabPageEx this[int index]
+            public JMTabPage this[int index]
             {
                 get
                 {
-                    return (TabPageEx)this.List[index];
+                    return (JMTabPage)this.List[index];
                 }
                 set
                 {
@@ -4700,11 +4794,11 @@ Finalize:;
                 }
             }
 
-            public TabPageEx this[string name]
+            public JMTabPage this[string name]
             {
                 get
                 {
-                    foreach (TabPageEx tabPage in this)
+                    foreach (JMTabPage tabPage in this)
                     {
                         if (tabPage.Name.Equals(name))
                             return tabPage;
@@ -4718,7 +4812,7 @@ Finalize:;
 
             #region General Methods
 
-            public void Add(TabPageEx TabPage)
+            public void Add(JMTabPage TabPage)
             {
                 if (this.List.Contains(TabPage))
                     throw new ArgumentException("Bu tab zaten var.");
@@ -4726,13 +4820,13 @@ Finalize:;
                     this.List.Add(TabPage);
             }
 
-            public void Remove(TabPageEx TabPage)
+            public void Remove(JMTabPage TabPage)
             {
                 if (this.List.Contains(TabPage))
                     this.List.Remove(TabPage);
             }
 
-            public bool Contains(TabPageEx TabPage)
+            public bool Contains(JMTabPage TabPage)
             {
                 if (this.List.Contains(TabPage))
                     return true;
@@ -4740,7 +4834,7 @@ Finalize:;
                     return false;
             }
 
-            public int IndexOf(TabPageEx TabPage)
+            public int IndexOf(JMTabPage TabPage)
             {
                 return this.List.IndexOf(TabPage);
             }
@@ -4751,7 +4845,7 @@ Finalize:;
 
             public void Dispose()
             {
-                foreach (TabPageEx tab in this)
+                foreach (JMTabPage tab in this)
                     tab.Dispose();
 
                 GC.SuppressFinalize(this);
@@ -5185,8 +5279,8 @@ Finalize:;
         {
             #region Event
 
-            public event EventHandler ScrollLeft;
-            public event EventHandler ScrollRight;
+            public event EventHandler? ScrollLeft;
+            public event EventHandler? ScrollRight;
 
             #endregion
 
@@ -5744,7 +5838,7 @@ Finalize:;
         }
     }
 
-    public class JMTabControlDesigner : System.Windows.Forms.Design.ParentControlDesigner
+    public class JMTabControlDesigner : ParentControlDesigner
     {
         #region Instance Members
 
@@ -5753,6 +5847,7 @@ Finalize:;
 
         private IDesignerHost _designerHost;
         private IComponentChangeService _changeService;
+        private ISelectionService? _selectionService;
 
         #endregion
 
@@ -5799,7 +5894,9 @@ Finalize:;
                     DesignerVerb[] addVerbs = new DesignerVerb[]
                     {
                         new DesignerVerb("Add Tab", new EventHandler(OnAddTab)),
-                        new DesignerVerb("Remove Tab", new EventHandler(OnRemoveTab))
+                        new DesignerVerb("Remove Tab", new EventHandler(OnRemoveTab)),
+                        new DesignerVerb("Página anterior", (s, e) => MoveTab(-1)),
+                        new DesignerVerb("Página siguiente", (s, e) => MoveTab(1))
                     };
 
                     _verbs = new DesignerVerbCollection();
@@ -5838,6 +5935,11 @@ Finalize:;
             // Update your designer verb whenever ComponentChanged event occurs.
             if (_changeService != null)
                 _changeService.ComponentChanged += new ComponentChangedEventHandler(OnComponentChanged);
+
+            _selectionService = GetService(typeof(ISelectionService)) as ISelectionService;
+
+            if (_selectionService != null)
+                _selectionService.SelectionChanged += OnSelectionChanged;
         }
 
         /*  As a general rule, always call the base method first in the PreFilterXxx() methods and last in the 
@@ -5996,41 +6098,124 @@ Finalize:;
             }
         }
 
+        #region Clic en el diseñador
+
+        // El diseñador fuera de proceso no entrega el clic al control, pero sí llama a
+        // GetHitTest; ahí se consulta el estado físico del botón del mouse.
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern short GetAsyncKeyState(int vKey);
+
+        private System.Windows.Forms.Timer? _selectPageTimer;
+        private int _releasedTicks;
+
+        private static bool IsPrimaryButtonDown() =>
+            (GetAsyncKeyState(SystemInformation.MouseButtonsSwapped ? 0x02 : 0x01) & 0x8000) != 0;
+
+        // point llega en coordenadas de pantalla
         protected override bool GetHitTest(Point point)
         {
-            ISelectionService _selectionService = (ISelectionService)GetService(typeof(ISelectionService));
-            if (_selectionService != null)
+            if (Control is not JMTabControl tabControl)
+                return false;
+
+            Point client = tabControl.PointToClient(point);
+
+            // Los botones ◄ ► están encima de las pestañas: se comprueban primero
+            int direction = tabControl.GetScrollButtonAt(client);
+            if (direction != 0)
             {
-                object selectedObject = _selectionService.PrimarySelection;
-                if (selectedObject != null && selectedObject.Equals(this.Control))
+                // Un solo desplazamiento por clic, aunque GetHitTest se llame varias veces
+                if (IsPrimaryButtonDown() && !_scrollHandled)
                 {
-                    Point p = this.Control.PointToClient(point);
-
-                    User32.TCHITTESTINFO hti = new User32.TCHITTESTINFO(p, User32.TabControlHitTest.TCHT_ONITEM);
-
-                    Message m = new Message();
-                    m.HWnd = this.Control.Handle;
-                    m.Msg = User32._TCM_HITTEST;
-
-                    IntPtr lParam = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Runtime.InteropServices.Marshal.SizeOf(hti));
-                    System.Runtime.InteropServices.Marshal.StructureToPtr(hti, lParam, false);
-                    m.LParam = lParam;
-
-                    base.WndProc(ref m);
-                    System.Runtime.InteropServices.Marshal.FreeHGlobal(lParam);
-
-                    if (m.Result.ToInt32() != -1)
-                        return hti.flags != User32.TabControlHitTest.TCHT_NOWHERE;
+                    _scrollHandled = true;
+                    tabControl.PerformScroll(direction);
+                    WaitForScrollRelease();
                 }
+
+                return true;
             }
 
-            return false;
+            int index = tabControl.GetTabIndexAt(client);
+            if (index < 0)
+                return false;
+
+            // Se puede repetir sin efecto: si la pestaña ya está activa no hace nada
+            if (IsPrimaryButtonDown() && index != tabControl.SelectedIndex)
+            {
+                tabControl.SelectedIndex = index;
+                SelectPageLater();
+            }
+
+            return true;
         }
+
+        private System.Windows.Forms.Timer? _scrollReleaseTimer;
+        private bool _scrollHandled;
+
+        private void WaitForScrollRelease()
+        {
+            if (_scrollReleaseTimer == null)
+            {
+                _scrollReleaseTimer = new System.Windows.Forms.Timer { Interval = 30 };
+                _scrollReleaseTimer.Tick += (sender, e) =>
+                {
+                    if (IsPrimaryButtonDown())
+                        return;
+
+                    _scrollHandled = false;
+                    _scrollReleaseTimer?.Stop();
+                };
+            }
+
+            _scrollReleaseTimer.Start();
+        }
+
+        // La página se selecciona después de soltar el botón, para que el diseñador
+        // no la reemplace al seleccionar el TabControl completo.
+        private void SelectPageLater()
+        {
+            if (_selectPageTimer == null)
+            {
+                _selectPageTimer = new System.Windows.Forms.Timer { Interval = 60 };
+                _selectPageTimer.Tick += OnSelectPageTick;
+            }
+
+            _releasedTicks = 0;
+            _selectPageTimer.Start();
+        }
+
+        private void OnSelectPageTick(object? sender, EventArgs e)
+        {
+            if (IsPrimaryButtonDown())
+            {
+                _releasedTicks = 0;
+                return;
+            }
+
+            if (++_releasedTicks < 3)
+                return;
+
+            _selectPageTimer?.Stop();
+
+            if (Control is JMTabControl tabControl && tabControl.SelectedTab is TabPage page)
+                _selectionService?.SetSelectedComponents(new IComponent[] { page });
+        }
+
+        #endregion
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing && _changeService != null)
-                _changeService.ComponentChanged -= OnComponentChanged;
+            if (disposing)
+            {
+                _scrollReleaseTimer?.Dispose();
+                if (_changeService != null)
+                    _changeService.ComponentChanged -= OnComponentChanged;
+
+                if (_selectionService != null)
+                    _selectionService.SelectionChanged -= OnSelectionChanged;
+
+                _selectPageTimer?.Dispose();
+                _selectPageTimer = null;
+            }
 
             base.Dispose(disposing);
         }
@@ -6044,24 +6229,55 @@ Finalize:;
                 correct this defect, you need to explicitly notify the IDE that a change has been made by using 
                 the PropertyDescriptor for the property. */
 
+        // Al seleccionar una pagina (o un control dentro de ella) se muestra esa pagina
+        private void OnSelectionChanged(object? sender, EventArgs e)
+        {
+            if (Control is not JMTabControl tabControl ||
+                _selectionService?.PrimarySelection is not Control selected)
+                return;
+
+            for (Control? c = selected; c != null; c = c.Parent)
+            {
+                if (c is JMTabPage page && page.Parent == tabControl)
+                {
+                    if (tabControl.SelectedTab != page)
+                        tabControl.SelectedTab = page;
+
+                    return;
+                }
+            }
+        }
+
+        private void MoveTab(int step)
+        {
+            if (Control is not JMTabControl tabControl || tabControl.TabCount == 0)
+                return;
+
+            int count = tabControl.TabCount;
+            tabControl.SelectedIndex = (tabControl.SelectedIndex + step + count) % count;
+
+            // Selecciona la pagina para poder soltar controles de inmediato
+            _selectionService?.SetSelectedComponents(new IComponent[] { tabControl.SelectedTab! });
+        }
+
         private void OnAddTab(Object sender, EventArgs e)
         {
             JMTabControl parentControl = Control as JMTabControl;
 
             // Notificar al diseñador que la propiedad TabPages ha cambiado.
             TabControl.TabPageCollection oldTabs = parentControl.TabPages;
-            RaiseComponentChanging(TypeDescriptor.GetProperties(parentControl)["TabPages"]);
+            RaiseComponentChanging(TypeDescriptor.GetProperties(parentControl)["Controls"]);
 
             // Crear una nueva instancia de TabPageEx (asegurándote de que la clase esté disponible)
-            TabPageEx newTab = (TabPageEx)_designerHost.CreateComponent(typeof(TabPageEx));
+            JMTabPage newTab = (JMTabPage)_designerHost.CreateComponent(typeof(JMTabPage));
             newTab.Text = "Nuevo Tab"; // Establecer un texto predeterminado
 
             // Asegurarse de que solo TabPageEx se agregue al control
-            if (parentControl.TabPages.Cast<TabPage>().Any(tp => tp is TabPageEx == false))
+            if (parentControl.TabPages.Cast<TabPage>().Any(tp => tp is JMTabPage == false))
             {
                 // Eliminar tabs de tipo incorrecto
                 var incorrectTabs = parentControl.TabPages.Cast<TabPage>()
-                                     .Where(tp => !(tp is TabPageEx))
+                                     .Where(tp => !(tp is JMTabPage))
                                      .ToList();
                 foreach (var tab in incorrectTabs)
                 {
@@ -6072,7 +6288,7 @@ Finalize:;
             parentControl.TabPages.Add(newTab);  // Agregar el nuevo TabPageEx
             parentControl.SelectedTab = newTab;  // Establecerlo como el tab seleccionado
 
-            RaiseComponentChanged(TypeDescriptor.GetProperties(parentControl)["TabPages"], oldTabs, parentControl.TabPages);
+            RaiseComponentChanged(TypeDescriptor.GetProperties(parentControl)["Controls"], oldTabs, parentControl.TabPages);
         }
 
 
@@ -6086,9 +6302,9 @@ Finalize:;
             TabControl.TabPageCollection oldTabs = parentControl.TabPages;
 
             // Notify the IDE that the TabPages collection property of the current tab control has changed.
-            RaiseComponentChanging(TypeDescriptor.GetProperties(parentControl)["TabPages"]);
+            RaiseComponentChanging(TypeDescriptor.GetProperties(parentControl)["Controls"]);
             _designerHost.DestroyComponent(parentControl.SelectedTab);
-            RaiseComponentChanged(TypeDescriptor.GetProperties(parentControl)["TabPages"], oldTabs, parentControl.TabPages);
+            RaiseComponentChanged(TypeDescriptor.GetProperties(parentControl)["Controls"], oldTabs, parentControl.TabPages);
         }
 
         private void OnComponentChanged(object sender, ComponentChangedEventArgs e)
@@ -6102,7 +6318,7 @@ Finalize:;
                 System.Diagnostics.Debug.WriteLine("Design mode is active.");
             }
 
-            if (parentControl != null && e.Member.Name == "TabPages")
+            if (parentControl != null && (e.Member?.Name == "TabPages" || e.Member?.Name == "Controls"))
             {
                 foreach (DesignerVerb verb in Verbs)
                 {
@@ -6477,10 +6693,10 @@ Finalize:;
                 transaction = _host.CreateTransaction("Add Tab");
 
                 // Trigger a new ComponentChanging event.
-                _changeService.OnComponentChanging(_linkedControl, GetPropertyByName("TabPages"));
+                _changeService.OnComponentChanging(_linkedControl, GetPropertyByName("Controls"));
 
                 // Create a new designer component and add it to the TabPages collection.
-                TabPageEx newTab = (TabPageEx)_host.CreateComponent(typeof(TabPageEx));
+                JMTabPage newTab = (JMTabPage)_host.CreateComponent(typeof(JMTabPage));
                 newTab.Text = newTab.Name;
 
                 // Add it to the TabPages collection.
@@ -6490,7 +6706,7 @@ Finalize:;
                 _linkedControl.SelectedTab = newTab;
 
                 // Trigger a new ComponentChanged event.
-                _changeService.OnComponentChanged(_linkedControl, GetPropertyByName("TabPages"), oldTabs, _linkedControl.TabPages);
+                _changeService.OnComponentChanged(_linkedControl, GetPropertyByName("Controls"), oldTabs, _linkedControl.TabPages);
 
                 // Commit the transaction.
                 transaction.Commit();
@@ -6520,13 +6736,13 @@ Finalize:;
                 transaction = _host.CreateTransaction("Remove Tab");
 
                 // Trigger a new ComponentChanging event.
-                _changeService.OnComponentChanging(_linkedControl, GetPropertyByName("TabPages"));
+                _changeService.OnComponentChanging(_linkedControl, GetPropertyByName("Controls"));
 
                 // Remove the currently selected TabPage from the collection and designer host.
                 _host.DestroyComponent(_linkedControl.SelectedTab);
 
                 // Trigger a new ComponentChanged event.
-                _changeService.OnComponentChanged(_linkedControl, GetPropertyByName("TabPages"), oldTabs, _linkedControl.TabPages);
+                _changeService.OnComponentChanged(_linkedControl, GetPropertyByName("Controls"), oldTabs, _linkedControl.TabPages);
 
                 // Commit the transaction.
                 transaction.Commit();
@@ -6545,25 +6761,23 @@ Finalize:;
         #endregion
     }
 
-    [Designer(typeof(System.Windows.Forms.Design.ScrollableControlDesigner))]
     [ToolboxItem(false)]
     [DesignTimeVisible(false)]
     [DefaultEvent("Click")]
     [DefaultProperty("Text")]
-    public class TabPageEx : System.Windows.Forms.TabPage
+    public class JMTabPage : System.Windows.Forms.TabPage
     {
         #region Instance Members
 
         internal bool preventClosing = false;
         private bool _isClosable = true;
-        private string _text = null;
         private Image _image;
         private Point _imageLocation = new Point(15, 5);
         #endregion
 
         #region Constructor
 
-        public TabPageEx()
+        public JMTabPage()
         {
             this.SetStyle(ControlStyles.SupportsTransparentBackColor | ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint |
                 ControlStyles.ContainerControl, true);
@@ -6572,7 +6786,7 @@ Finalize:;
             this.BackColor = Color.White;
         }
 
-        public TabPageEx(string text)
+        public JMTabPage(string text)
             : this()
         {
             this.Text = text;
@@ -6582,7 +6796,7 @@ Finalize:;
 
         #region Destructor
 
-        ~TabPageEx()
+        ~JMTabPage()
         {
             GC.SuppressFinalize(this);
         }
@@ -6663,27 +6877,8 @@ Finalize:;
 
         public new string Text
         {
-            get
-            {
-                return _text;
-            }
-            set
-            {
-                if (value != null && !value.Equals(_text))
-                {
-                 
-                    int width = 2;
-                    if (this.Font.Size > 10 && this.Font.Size<=12)
-                        width = 10; 
-                    if (this.Font.Size> 12 && this.Font.Size<=14)
-                        width = 15;
-                    if (this.Font.Size > 14 && this.Font.Size<=16)
-                        width = 25;
-    
-                    base.Text = value.Trim().PadRight(value.Trim().Length + width);
-                    _text = base.Text.TrimEnd();
-                }
-            }
+            get { return base.Text; }
+            set { base.Text = value == null ? string.Empty : value.Trim(); }
         }
 
         [DefaultValue(true)]
@@ -6709,9 +6904,16 @@ Finalize:;
         protected override void OnFontChanged(EventArgs e)
         {
             base.OnFontChanged(e);
+            (this.Parent as JMTabControl)?.ApplyTabMetrics();
 
             if (this.Parent != null)
                 this.Parent.Invalidate();
+        }
+
+        protected override void OnParentChanged(EventArgs e)
+        {
+            base.OnParentChanged(e);
+            (this.Parent as JMTabControl)?.ApplyTabMetrics();
         }
 
         #endregion

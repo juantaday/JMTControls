@@ -1,5 +1,7 @@
 ﻿using JMTControls.NetCore.TabControlGRD;
 using JMTControls.NetCore.Win32;
+using Microsoft.DotNet.DesignTools.Designers.Actions;
+using Microsoft.DotNet.DesignTools.Editors;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -8,9 +10,6 @@ using System.Drawing;
 using System.Drawing.Design;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 
@@ -235,7 +234,7 @@ namespace JMTControls.NetCore.ExpandCollapsePanel
         /// </summary>
         [Description("Gets or Get Image list to tab")]
         [Browsable(true)]
-        public  new  ImageList ImageList
+        public new ImageList ImageList
         {
             get { return _imageListToTab; }
             set
@@ -827,8 +826,11 @@ namespace JMTControls.NetCore.ExpandCollapsePanel
             }
         }
 
-        [Editor(typeof(TabpageExCollectionEditor), typeof(UITypeEditor))]
         [Browsable(true)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+        [Editor("System.ComponentModel.Design.CollectionEditor, System.Design",
+          "System.Drawing.Design.UITypeEditor, System.Drawing")]
+        [MergableProperty(false)]
         public new TabPageCollection TabPages
         {
             get
@@ -1735,7 +1737,7 @@ namespace JMTControls.NetCore.ExpandCollapsePanel
                     case Keys.Insert:
                         if (conditionBooleanArray[3] && MessageBox.Show("Do you want to insert a new tab page here?", Application.ProductName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                         {
-                            TabPageEx tabPage = new TabPageEx();
+                            JMTabPage tabPage = new JMTabPage();
                             this.Controls.Add(tabPage);
                         }
                         break;
@@ -2681,7 +2683,7 @@ namespace JMTControls.NetCore.ExpandCollapsePanel
                                         map[1].NewColor = colorArray[3];
 
                                         attributes.SetRemapTable(map);
-                                       // gfx.DrawImage(closeImg, conditionRectangleArray[0], 0, 0, closeImg.Width, closeImg.Height, GraphicsUnit.Pixel, attributes);
+                                        // gfx.DrawImage(closeImg, conditionRectangleArray[0], 0, 0, closeImg.Width, closeImg.Height, GraphicsUnit.Pixel, attributes);
                                         gfx.DrawImage(closeImg, conditionRectangleArray[0], 0, 0, closeImg.Width, closeImg.Height, GraphicsUnit.Pixel);
                                     }
                                 }
@@ -3190,7 +3192,7 @@ namespace JMTControls.NetCore.ExpandCollapsePanel
 
                 if (this.TabCount > 1)
                 {
-                    menuItem = new ToolStripMenuItem("Close All But This", JMTControls.NetCore. Properties.Resources.PushpinHS, null, Keys.Control | Keys.A);
+                    menuItem = new ToolStripMenuItem("Close All But This", JMTControls.NetCore.Properties.Resources.PushpinHS, null, Keys.Control | Keys.A);
                     menuItem.Click += (sender, ea) =>
                     {
                         // Iterate All TabPages in the collection.
@@ -3246,7 +3248,7 @@ namespace JMTControls.NetCore.ExpandCollapsePanel
             if (availableMenuItems.Count > 0)
             {
                 availableMenuItems.Sort((p1, p2) => p1.Text.CompareTo(p2.Text));
-                menuItem = new ToolStripMenuItem("Available Tab Pages", JMTControls.NetCore. Properties.Resources.InsertTabControlHS, availableMenuItems.ToArray());
+                menuItem = new ToolStripMenuItem("Available Tab Pages", JMTControls.NetCore.Properties.Resources.InsertTabControlHS, availableMenuItems.ToArray());
                 e.ContextMenu.Items.Add(menuItem);
                 availableMenuItems.Clear();
             }
@@ -3366,21 +3368,21 @@ namespace JMTControls.NetCore.ExpandCollapsePanel
                     if (this.ImageList != null && this.ImageList.Images[tabIndex] != null)
                         bmp = (Bitmap)this.ImageList.Images[tabIndex];
                     else
-                        bmp = JMTControls.NetCore. Properties.Resources.MiniApp;
+                        bmp = JMTControls.NetCore.Properties.Resources.MiniApp;
 
                     break;
                 case ButtonState.Pressed:
                     if (this.ImageList != null && this.ImageList.Images[tabIndex] != null)
                         bmp = (Bitmap)this.ImageList.Images[tabIndex];
                     else
-                        bmp = JMTControls.NetCore. Properties.Resources.MiniApp;
+                        bmp = JMTControls.NetCore.Properties.Resources.MiniApp;
 
                     break;
                 default:
                     if (this.ImageList != null && this.ImageList.Images[tabIndex] != null)
                         bmp = (Bitmap)this.ImageList.Images[tabIndex];
                     else
-                        bmp = JMTControls.NetCore. Properties.Resources.MiniApp;
+                        bmp = JMTControls.NetCore.Properties.Resources.MiniApp;
 
                     break;
             }
@@ -4642,7 +4644,7 @@ namespace JMTControls.NetCore.ExpandCollapsePanel
                         brush.Blend = bl;
                         e.Graphics.FillRectangle(brush, e.Bounds);
 
-                        Image captionDropDown = JMTControls.NetCore. Properties.Resources.DropDown;
+                        Image captionDropDown = JMTControls.NetCore.Properties.Resources.DropDown;
                         using (ImageAttributes attributes = new ImageAttributes())
                         {
                             ColorMap[] map = new ColorMap[2];
@@ -4966,42 +4968,7 @@ namespace JMTControls.NetCore.ExpandCollapsePanel
             #endregion
         }
 
-        class TabpageExCollectionEditor : CollectionEditor
-        {
-            #region Constructor
-
-            public TabpageExCollectionEditor(Type type)
-                : base(type) { }
-
-            #endregion
-
-            #region Destructor
-
-            ~TabpageExCollectionEditor()
-            {
-                GC.SuppressFinalize(this);
-            }
-
-            #endregion
-
-            #region Override Methods
-
-            protected override Type CreateCollectionItemType()
-            {
-                return typeof(TabPageAc);
-            }
-
-            protected override void DestroyInstance(object instance)
-            {
-                base.DestroyInstance(instance);
-
-                ISelectionService selectionService = (ISelectionService)GetService(typeof(ISelectionService));
-                selectionService.SetSelectedComponents(new IComponent[] { (JMTabAccordion)Context.Instance }, SelectionTypes.Auto);
-            }
-
-            #endregion
-        }
-
+       
         class TabPageAcPool : System.Collections.CollectionBase, IDisposable
         {
             #region Indexer
@@ -5533,52 +5500,52 @@ namespace JMTControls.NetCore.ExpandCollapsePanel
                 switch (upDownStyle)
                 {
                     case UpDown32Style.BlackGlass:
-                        _leftScroller.NormalImage = JMTControls.NetCore. Properties.Resources.LeftNormalBlackGlass;
-                        _leftScroller.HoverImage = JMTControls.NetCore. Properties.Resources.LeftHoverBlackGlass;
-                        _leftScroller.DownImage =  JMTControls.NetCore. Properties.Resources.LeftDownBlackGlass;
-                        _rightScroller.NormalImage =  JMTControls.NetCore. Properties.Resources.RightNormalBlackGlass;
-                        _rightScroller.HoverImage =  JMTControls.NetCore. Properties.Resources.RightHoverBlackGlass;
-                        _rightScroller.DownImage =  JMTControls.NetCore. Properties.Resources.RightDownBlackGlass;
+                        _leftScroller.NormalImage = JMTControls.NetCore.Properties.Resources.LeftNormalBlackGlass;
+                        _leftScroller.HoverImage = JMTControls.NetCore.Properties.Resources.LeftHoverBlackGlass;
+                        _leftScroller.DownImage = JMTControls.NetCore.Properties.Resources.LeftDownBlackGlass;
+                        _rightScroller.NormalImage = JMTControls.NetCore.Properties.Resources.RightNormalBlackGlass;
+                        _rightScroller.HoverImage = JMTControls.NetCore.Properties.Resources.RightHoverBlackGlass;
+                        _rightScroller.DownImage = JMTControls.NetCore.Properties.Resources.RightDownBlackGlass;
                         break;
                     case UpDown32Style.KRBBlue:
-                        _leftScroller.NormalImage =  JMTControls.NetCore. Properties.Resources.LeftNormalKRBBlue;
-                        _leftScroller.HoverImage =  JMTControls.NetCore. Properties.Resources.LeftHoverKRBBlue;
-                        _leftScroller.DownImage =  JMTControls.NetCore. Properties.Resources.LeftDownKRBBlue;
-                        _rightScroller.NormalImage =  JMTControls.NetCore. Properties.Resources.RightNormalKRBBlue;
-                        _rightScroller.HoverImage =  JMTControls.NetCore. Properties.Resources.RightHoverKRBBlue;
-                        _rightScroller.DownImage =  JMTControls.NetCore. Properties.Resources.RightDownKRBBlue;
+                        _leftScroller.NormalImage = JMTControls.NetCore.Properties.Resources.LeftNormalKRBBlue;
+                        _leftScroller.HoverImage = JMTControls.NetCore.Properties.Resources.LeftHoverKRBBlue;
+                        _leftScroller.DownImage = JMTControls.NetCore.Properties.Resources.LeftDownKRBBlue;
+                        _rightScroller.NormalImage = JMTControls.NetCore.Properties.Resources.RightNormalKRBBlue;
+                        _rightScroller.HoverImage = JMTControls.NetCore.Properties.Resources.RightHoverKRBBlue;
+                        _rightScroller.DownImage = JMTControls.NetCore.Properties.Resources.RightDownKRBBlue;
                         break;
                     case UpDown32Style.OfficeBlue:
-                        _leftScroller.NormalImage =  JMTControls.NetCore. Properties.Resources.LeftNormalOfficeBlue;
-                        _leftScroller.HoverImage =  JMTControls.NetCore. Properties.Resources.LeftHoverOfficeBlue;
-                        _leftScroller.DownImage =  JMTControls.NetCore. Properties.Resources.LeftDownOfficeBlue;
-                        _rightScroller.NormalImage =  JMTControls.NetCore. Properties.Resources.RightNormalOfficeBlue;
-                        _rightScroller.HoverImage =  JMTControls.NetCore. Properties.Resources.RightHoverOfficeBlue;
-                        _rightScroller.DownImage =  JMTControls.NetCore. Properties.Resources.RightDownOfficeBlue;
+                        _leftScroller.NormalImage = JMTControls.NetCore.Properties.Resources.LeftNormalOfficeBlue;
+                        _leftScroller.HoverImage = JMTControls.NetCore.Properties.Resources.LeftHoverOfficeBlue;
+                        _leftScroller.DownImage = JMTControls.NetCore.Properties.Resources.LeftDownOfficeBlue;
+                        _rightScroller.NormalImage = JMTControls.NetCore.Properties.Resources.RightNormalOfficeBlue;
+                        _rightScroller.HoverImage = JMTControls.NetCore.Properties.Resources.RightHoverOfficeBlue;
+                        _rightScroller.DownImage = JMTControls.NetCore.Properties.Resources.RightDownOfficeBlue;
                         break;
                     case UpDown32Style.OfficeOlive:
-                        _leftScroller.NormalImage =  JMTControls.NetCore. Properties.Resources.LeftNormalOfficeOlive;
-                        _leftScroller.HoverImage =  JMTControls.NetCore. Properties.Resources.LeftHoverOfficeOlive;
-                        _leftScroller.DownImage =  JMTControls.NetCore. Properties.Resources.LeftDownOfficeOlive;
-                        _rightScroller.NormalImage =  JMTControls.NetCore. Properties.Resources.RightNormalOfficeOlive;
-                        _rightScroller.HoverImage =  JMTControls.NetCore. Properties.Resources.RightHoverOfficeOlive;
-                        _rightScroller.DownImage =  JMTControls.NetCore. Properties.Resources.RightDownOfficeOlive;
+                        _leftScroller.NormalImage = JMTControls.NetCore.Properties.Resources.LeftNormalOfficeOlive;
+                        _leftScroller.HoverImage = JMTControls.NetCore.Properties.Resources.LeftHoverOfficeOlive;
+                        _leftScroller.DownImage = JMTControls.NetCore.Properties.Resources.LeftDownOfficeOlive;
+                        _rightScroller.NormalImage = JMTControls.NetCore.Properties.Resources.RightNormalOfficeOlive;
+                        _rightScroller.HoverImage = JMTControls.NetCore.Properties.Resources.RightHoverOfficeOlive;
+                        _rightScroller.DownImage = JMTControls.NetCore.Properties.Resources.RightDownOfficeOlive;
                         break;
                     case UpDown32Style.OfficeSilver:
-                        _leftScroller.NormalImage =  JMTControls.NetCore. Properties.Resources.LeftNormalOfficeSilver;
-                        _leftScroller.HoverImage =  JMTControls.NetCore. Properties.Resources.LeftHoverOfficeSilver;
-                        _leftScroller.DownImage =  JMTControls.NetCore. Properties.Resources.LeftDownOfficeSilver;
-                        _rightScroller.NormalImage =  JMTControls.NetCore. Properties.Resources.RightNormalOfficeSilver;
-                        _rightScroller.HoverImage =  JMTControls.NetCore. Properties.Resources.RightHoverOfficeSilver;
-                        _rightScroller.DownImage =  JMTControls.NetCore. Properties.Resources.RightDownOfficeSilver;
+                        _leftScroller.NormalImage = JMTControls.NetCore.Properties.Resources.LeftNormalOfficeSilver;
+                        _leftScroller.HoverImage = JMTControls.NetCore.Properties.Resources.LeftHoverOfficeSilver;
+                        _leftScroller.DownImage = JMTControls.NetCore.Properties.Resources.LeftDownOfficeSilver;
+                        _rightScroller.NormalImage = JMTControls.NetCore.Properties.Resources.RightNormalOfficeSilver;
+                        _rightScroller.HoverImage = JMTControls.NetCore.Properties.Resources.RightHoverOfficeSilver;
+                        _rightScroller.DownImage = JMTControls.NetCore.Properties.Resources.RightDownOfficeSilver;
                         break;
                     default:
-                        _leftScroller.NormalImage =  JMTControls.NetCore. Properties.Resources.leftArrow;
-                        _leftScroller.HoverImage =  JMTControls.NetCore. Properties.Resources.leftArrowHover;
-                        _leftScroller.DownImage =  JMTControls.NetCore. Properties.Resources.leftArrowDown;
-                        _rightScroller.NormalImage =  JMTControls.NetCore. Properties.Resources.RightArrow;
-                        _rightScroller.HoverImage =  JMTControls.NetCore. Properties.Resources.RightArrowHover;
-                        _rightScroller.DownImage =  JMTControls.NetCore. Properties.Resources.RightArrowDown;
+                        _leftScroller.NormalImage = JMTControls.NetCore.Properties.Resources.leftArrow;
+                        _leftScroller.HoverImage = JMTControls.NetCore.Properties.Resources.leftArrowHover;
+                        _leftScroller.DownImage = JMTControls.NetCore.Properties.Resources.leftArrowDown;
+                        _rightScroller.NormalImage = JMTControls.NetCore.Properties.Resources.RightArrow;
+                        _rightScroller.HoverImage = JMTControls.NetCore.Properties.Resources.RightArrowHover;
+                        _rightScroller.DownImage = JMTControls.NetCore.Properties.Resources.RightArrowDown;
                         break;
                 }
 
@@ -6063,7 +6030,7 @@ namespace JMTControls.NetCore.ExpandCollapsePanel
     }
 
 
-    public class JMTabAccordionDesigner : System.Windows.Forms.Design.ParentControlDesigner
+    public class JMTabAccordionDesigner : Microsoft.DotNet.DesignTools.Designers.ParentControlDesigner
     {
         #region Instance Members
 
