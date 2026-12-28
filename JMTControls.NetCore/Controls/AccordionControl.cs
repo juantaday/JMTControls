@@ -113,6 +113,9 @@ public class AccordionControl : System.Windows.Forms.Control
     private Color _headerBack = Color.FromArgb(45, 45, 48);
     private Color _headerHover = Color.FromArgb(62, 62, 66);
     private Color _itemBack = Color.FromArgb(72, 74, 87);
+    private Color _separatorBack = Color.Empty;                              // fondo de la franja
+    private Color _separatorLine = Color.FromArgb(70, 255, 255, 255);        // línea
+    private int _separatorThickness = 1, _separatorHeight = 6;
     private Color _itemHover = Color.FromArgb(88, 91, 106);
     private Color _itemSelected = Color.FromArgb(55, 90, 150);
     private Color _accent = Color.FromArgb(90, 150, 240);
@@ -153,6 +156,8 @@ public class AccordionControl : System.Windows.Forms.Control
             _headerBack = o._headerBack; _headerHover = o._headerHover; _itemBack = o._itemBack;
             _itemHover = o._itemHover; _itemSelected = o._itemSelected; _accent = o._accent;
             _headerH = o._headerH; _itemH = o._itemH; BackColor = o._itemBack; ForeColor = o.ForeColor;
+            _separatorBack = o._separatorBack; _separatorLine = o._separatorLine;
+            _separatorThickness = o._separatorThickness; _separatorHeight = o._separatorHeight;
             Font = o.Font;
         }
         else
@@ -844,6 +849,10 @@ public class AccordionControl : System.Windows.Forms.Control
     [Category("Accordion Colors"), DefaultValue(typeof(Color), "45, 45, 48")] public Color GroupBackColor { get => _headerBack; set => Set(ref _headerBack, value); }
     [Category("Accordion Colors"), DefaultValue(typeof(Color), "62, 62, 66")] public Color GroupHoverColor { get => _headerHover; set => Set(ref _headerHover, value); }
     [Category("Accordion Colors"), DefaultValue(typeof(Color), "72, 74, 87")] public Color ItemBackColor { get => _itemBack; set => Set(ref _itemBack, value); }
+    [Category("Accordion Colors"), DefaultValue(typeof(Color), "")] public Color SeparatorBackColor { get => _separatorBack; set => Set(ref _separatorBack, value); }
+    [Category("Accordion Colors"), DefaultValue(typeof(Color), "70, 255, 255, 255")] public Color SeparatorLineColor { get => _separatorLine; set => Set(ref _separatorLine, value); }
+    [Category("Accordion"), DefaultValue(1)] public int SeparatorLineThickness { get => _separatorThickness; set => Set(ref _separatorThickness, Math.Max(0, value)); }
+    [Category("Accordion"), DefaultValue(6)] public int SeparatorHeight { get => _separatorHeight; set => Set(ref _separatorHeight, Math.Max(1, value)); }
     [Category("Accordion Colors"), DefaultValue(typeof(Color), "88, 91, 106")] public Color ItemHoverColor { get => _itemHover; set => Set(ref _itemHover, value); }
     [Category("Accordion Colors"), DefaultValue(typeof(Color), "55, 90, 150")] public Color ItemSelectedColor { get => _itemSelected; set => Set(ref _itemSelected, value); }
     [Category("Accordion Colors"), DefaultValue(typeof(Color), "90, 150, 240")] public Color AccentColor { get => _accent; set => Set(ref _accent, value); }
@@ -1092,7 +1101,13 @@ public class AccordionControl : System.Windows.Forms.Control
 
     private int RowHeight(AccordionElement el, int depth)
     {
-        if (el.Style == AccordionElementStyle.Separator) return Px(10);
+        if (el.Style == AccordionElementStyle.Separator)
+        {
+            // 0 en el elemento = usar el valor del control; nunca menor que la línea
+            int height = el.SeparatorHeight > 0 ? el.SeparatorHeight : _separatorHeight;
+            int thickness = el.LineThickness > 0 ? el.LineThickness : _separatorThickness;
+            return Px(Math.Max(height, thickness));
+        }
         int baseH = IsHeader(el, depth) ? Px(_headerH) : Px(_itemH);
         int byIcon = Px(IconSz(el, depth) + 10);
         int byText = (int)Math.Ceiling(TextPt(el, depth) * 1.45f * DeviceDpi / 72f) + Px(8);
@@ -1559,7 +1574,16 @@ public class AccordionControl : System.Windows.Forms.Control
                     break;
 
                 case RowKind.Separator:
-                    Fill(g, Color.FromArgb(70, 255, 255, 255), new Rectangle(b.X + pad, b.Y + b.Height / 2, Math.Max(0, b.Width - pad * 2), 1));
+                    {
+                        // 1) Fondo: solo la franja del separador (el del elemento manda sobre el global)
+                        Color band = el.BackColor.IsEmpty ? _separatorBack : el.BackColor;
+                        if (!band.IsEmpty) Fill(g, band, b);
+
+                        // 2) Línea central
+                        Color line = el.LineColor.IsEmpty ? _separatorLine : el.LineColor;
+                        int thick = Px(el.LineThickness > 0 ? el.LineThickness : _separatorThickness);
+                        Fill(g, line, new Rectangle(b.X + pad, b.Y + b.Height / 2 - thick / 2, Math.Max(0, b.Width - pad * 2), thick));
+                    }
                     break;
 
                 case RowKind.Header:

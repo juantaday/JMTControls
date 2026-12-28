@@ -1,4 +1,3 @@
-﻿using JMTControls.NetCore.Controls;
 using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -66,6 +65,8 @@ public class AccordionElement : Component
     private float _textSize;
     private bool _bold;
     private Color _backColor = Color.Empty, _hoverBackColor = Color.Empty, _textColor = Color.Empty, _iconColor = Color.Empty;
+    private Color _lineColor = Color.Empty;                 // separador
+    private int _lineThickness, _separatorHeight;           // separador
     private AccordionFooterMode _footerMode = AccordionFooterMode.Page;
 
     private AccordionControl? _host;                 // solo se asigna a elementos raíz
@@ -157,6 +158,20 @@ public class AccordionElement : Component
     [Category("Accordion Apariencia"), DefaultValue(typeof(Color), "")]
     [Description("Color del icono (solo glifos; las imágenes se dibujan con sus propios colores). Vacío = igual al texto.")]
     public Color IconColor { get => _iconColor; set { if (_iconColor != value) { _iconColor = value; Changed(); } } }
+
+    // ---------- Separador (solo se usa con Style = Separator) ----------
+
+    [Category("Accordion Separador"), DefaultValue(typeof(Color), "")]
+    [Description("Color de la línea. Vacío = SeparatorLineColor del control.")]
+    public Color LineColor { get => _lineColor; set { if (_lineColor != value) { _lineColor = value; Changed(); } } }
+
+    [Category("Accordion Separador"), DefaultValue(0)]
+    [Description("Grosor de la línea en píxeles. 0 = SeparatorLineThickness del control.")]
+    public int LineThickness { get => _lineThickness; set { if (_lineThickness != value) { _lineThickness = Math.Max(0, value); Changed(); } } }
+
+    [Category("Accordion Separador"), DefaultValue(0)]
+    [Description("Alto de la franja en píxeles. 0 = SeparatorHeight del control.")]
+    public int SeparatorHeight { get => _separatorHeight; set { if (_separatorHeight != value) { _separatorHeight = Math.Max(0, value); Changed(); } } }
 
     [Category("Accordion"), DefaultValue(AccordionFooterMode.Page)]
     [Description("Solo para elementos del footer. Page: es una pestaña cuyo contenido es su colección Elements. " +
